@@ -1,0 +1,56 @@
+# 域账号密码自助修改服务 - 配置文件
+# 请根据实际环境修改以下配置
+
+ldap:
+  # 域控制器地址列表（按优先级排列，自动故障转移）
+  domain_controllers:
+    - 192.168.1.10
+    - 192.168.1.11
+
+  # 域信息
+  domain_fqdn: example.local          # 域名（FQDN）
+  domain_netbios: EXAMPLE             # NetBIOS 名称（登录前缀）
+  base_dn: "DC=example,DC=local"      # LDAP 搜索基路径
+
+  # 管理员 Bind 账号（用于搜索用户 DN 和执行密码修改）
+  # 需要有域用户搜索和密码重置权限的账号
+  bind_user: "EXAMPLE\\administrator"
+  bind_password: "your-admin-password"
+
+  # 端口
+  ldap_port: 389
+  ldaps_port: 636
+
+  # TLS 设置（域控使用自签名证书时建议关闭验证）
+  verify_ssl: false
+
+  # 连接超时（秒）
+  connect_timeout: 5
+
+server:
+  host: "0.0.0.0"
+  port: 8080
+  debug: false
+
+security:
+  # 速率限制（滑动窗口）
+  verify_rate_limit: 5           # 每分钟每用户最大验证次数
+  change_rate_limit: 3           # 每分钟每用户最大改密次数
+
+  # 连续失败锁定
+  max_failures: 5                # 连续失败次数后锁定
+  lockout_seconds: 600           # 锁定时长（秒），10分钟
+
+  # Session 密钥（生产环境请更换为随机字符串）
+  secret_key: "change-this-in-production"
+
+ui:
+  # 网页图标（支持 URL 或相对路径，留空则不显示）
+  favicon: ""
+
+  # 页脚备案信息
+  footer_text: "ICP备XXXXXXXX号"
+  footer_link: "https://beian.miit.gov.cn/"
+
+  # 用户名帮助提示（点击问号图标弹出的说明文字）
+  username_help: "适用于VPN、网盘、开机账号的认证\nIt is applicable to the authentication of VPN, Risen Drive, etc."

@@ -1,0 +1,17 @@
+services:
+  password-reset:
+    build: .
+    container_name: ad-password-reset
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./config.yaml:/app/config.yaml:ro
+    environment:
+      - CONFIG_PATH=/app/config.yaml
+    networks:
+      - pwd-reset
+
+networks:
+  pwd-reset:
+    driver: bridge
